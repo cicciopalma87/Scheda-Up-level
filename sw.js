@@ -1,5 +1,5 @@
 // Service worker: apre la scheda anche senza rete. Aggiorna in background a ogni apertura.
-const CACHE = 'scheda-up-level-v1';
+const CACHE = 'scheda-up-level-v24-3';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
