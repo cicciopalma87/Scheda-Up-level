@@ -1,5 +1,5 @@
 // Service worker V24.4: rete per prima (così vedi sempre l'ultima versione), cache solo se manca la rete.
-const CACHE = 'scheda-up-level-v25';
+const CACHE = 'scheda-up-level-v25-1';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
