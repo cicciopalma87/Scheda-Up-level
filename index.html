@@ -133,7 +133,7 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 .mv .card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px}
 .mv h2{margin:0 0 6px;font:600 18px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
 .mv .sub{color:var(--muted);font-size:14px;margin:0}
-.dl{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:15px;align-items:baseline}
+.dl5{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;gap:6px 6px;font-size:14px;align-items:baseline;text-align:right;margin-top:8px}.dl5>*:nth-child(5n+1){text-align:left}.dl5 .hd{color:var(--muted);font-size:12px;font-weight:600}.dl5 b{font-weight:600}.dl5 .v{color:var(--muted)}.dl5 .d{font-weight:700}
 .dl b{font-weight:600}.dl .v{color:var(--muted)}
 .dl .d{font-weight:700;min-width:64px;text-align:right}
 .d.g{color:var(--good)}.d.b{color:var(--accent)}.d.n{color:var(--muted)}
@@ -789,17 +789,19 @@ function mrender(){
     v.append(h('div',{class:'card'},h('h2',{},'Misure di '+n),h('p',{class:'sub'},'Per vedere le misure inserisci il codice di '+n+' nella sezione Backup della Scheda.')));return;
   }
   if(!rows.length){v.append(h('div',{class:'card'},h('h2',{},'Misure di '+n),h('p',{class:'sub'},'Nessuna misura ancora (o rete assente).')));return;}
-  var base=rows.filter(function(r){return r.data===MBASE;})[0]||rows[0],last=rows[rows.length-1];
-  var card=h('div',{class:'card'},h('h2',{},n+': '+fdate(last.data)+' contro '+fdate(base.data)));
-  var dl=h('div',{class:'dl'});
+  var base=rows.filter(function(r){return r.data===MBASE;})[0]||rows[0],last=rows[rows.length-1],prevR=rows.length>1?rows[rows.length-2]:null;
+  var card=h('div',{class:'card'},h('h2',{},n),h('p',{class:'sub'},'Iniziali '+fdate(base.data)+' · prima '+(prevR?fdate(prevR.data):'–')+' · adesso '+fdate(last.data)));
+  var dl=h('div',{class:'dl5'});
+  ['Misura','Inizio','Prima','Adesso','Diff.'].forEach(function(t){dl.append(h('span',{class:'hd'},t));});
   MCOLS.forEach(function(c){
-    var k=c[0],a=base[k],b=last[k];if(a==null||b==null)return;
+    var k=c[0],ser=rows.filter(function(r){return r[k]!=null;});if(!ser.length)return;
+    var a=base[k]!=null?base[k]:ser[0][k],b=ser[ser.length-1][k],p0=ser.length>1?ser[ser.length-2][k]:null;
     var df=Number(b)-Number(a),cls='n';
     if(Math.abs(df)>=Math.pow(10,-c[3])/2){if(c[4]==='-')cls=df<0?'g':'b';else if(c[4]==='+')cls=df>0?'g':'b';}
-    dl.append(h('b',{},c[1]),h('span',{class:'v'},fnum(b,c[3])+' '+c[2]),h('span',{class:'d '+cls},(df>0?'+':(df<0?'−':''))+fnum(Math.abs(df),c[3])));
+    dl.append(h('b',{},c[1]),h('span',{class:'v'},fnum(a,c[3])),h('span',{class:'v'},p0==null?'–':fnum(p0,c[3])),h('span',{},fnum(b,c[3])),h('span',{class:'d '+cls},(df>0?'+':(df<0?'−':''))+fnum(Math.abs(df),c[3])));
   });
   card.append(dl);
-  card.append(h('p',{class:'sub',style:'margin-top:8px'},'Verde = va nella direzione giusta. Peso, grasso e muscoli della bilancia hanno un errore di 1-2 punti: conta la tendenza su 3-4 settimane, non il singolo dato.'));
+  card.append(h('p',{class:'sub',style:'margin-top:8px'},'Peso e misure in kg e cm (grasso in %). Verde = va nella direzione giusta. I dati della bilancia hanno un errore di 1-2 punti: conta la tendenza su 3-4 settimane, non il singolo dato.'));
   v.append(card);
   var cc=h('div',{class:'card'},h('h2',{},'Andamento'));
   var chips=h('div',{class:'chips'});
