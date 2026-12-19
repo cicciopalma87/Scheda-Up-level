@@ -128,12 +128,32 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 .sw.rm{border-color:var(--line);color:var(--muted);min-height:40px;font-size:14px}
 .sw.cardio{width:100%}
 .segs3 .seg span{overflow-wrap:anywhere}
+
+.mv{display:grid;gap:12px;margin-top:14px}
+.mv .card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px}
+.mv h2{margin:0 0 6px;font:600 18px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.mv .sub{color:var(--muted);font-size:14px;margin:0}
+.dl{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:15px;align-items:baseline}
+.dl b{font-weight:600}.dl .v{color:var(--muted)}
+.dl .d{font-weight:700;min-width:64px;text-align:right}
+.d.g{color:var(--good)}.d.b{color:var(--accent)}.d.n{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{min-height:40px;padding:4px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface)}
+.chips button.on{border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:700}
+.mv svg{width:100%;height:auto;display:block}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mv table{border-collapse:collapse;font-size:14px;min-width:100%;white-space:nowrap}
+.mv th,.mv td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.mv th{font-weight:600;color:var(--muted)}
+.mv th:first-child,.mv td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+.mv td small{display:block;color:var(--muted);font-size:11px}
 @media (prefers-reduced-motion:reduce){.bar i,.toast{transition:none}}
 </style>
 
 <header>
   <div class="head">
-    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V24.4</small></h1>
+    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V25</small></h1>
+    <div class="segs" id="views" role="group" aria-label="Pagina"></div>
     <div class="segs" id="profiles" role="group" aria-label="Chi si allena"></div>
     <div class="segs" id="modes" role="group" aria-label="Tipo di allenamento"></div>
     <div class="segs segs3" id="tabs" role="group" aria-label="Seduta"></div>
@@ -169,6 +189,7 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 
   <p class="foot">I dati restano su questo telefono e, se inserisci il codice in Backup, si salvano anche sul cloud a ogni seduta. Gli esercizi con l’etichetta tagliabile si possono saltare se hai poco tempo. Scegli Completa (seduta A, B o Mix) o Corsi in alto; nella A e nella B l’interruttore Seduta essenziale porta le serie a 2. I carichi si ricordano per macchina in tutte. La seduta A o B, anche essenziale, fa avanzare la sequenza A / B; la Mix e i Corsi no. Se salvi con serie mancanti compare un avviso: Salva comunque oppure Annulla per completare. Dopo aver salvato la seduta apri lo Storico, tocca Copia riepilogo sotto la seduta e incollalo nella chat con Claude, così aggiorno i carichi.</p>
 </main>
+<section id="misureview" class="mv" hidden></section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -704,6 +725,118 @@ function toast(msg){
   clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},3200);
 }
 
+
+/* ---- Misure ---- */
+var MKEY='scheda-up-level-misure',view='scheda',mchart='girovita',mshow='val';
+var MCOLS=[['peso','Peso','kg',2,'-'],['grasso','Grasso','%',1,'-'],['muscoli','Muscoli','kg',2,'+'],['girovita','Girovita','cm',1,'-'],['maniglie','Maniglie','cm',1,'-'],['fianchi','Fianchi','cm',1,'0'],['torace','Torace','cm',1,'0'],['braccio','Braccio','cm',1,'0'],['coscia','Coscia','cm',1,'0']];
+var MBASE='2026-10-05';
+function mget(){try{return JSON.parse(localStorage.getItem(MKEY)||'{}');}catch(e){return {};}}
+function mset(o){try{localStorage.setItem(MKEY,JSON.stringify(o));}catch(e){}}
+function fnum(v,d){return v==null?'–':Number(v).toFixed(d).replace('.',',');}
+function fdate(d){return d.slice(8,10)+'/'+d.slice(5,7);}
+function mload(){
+  var n=store.profile,c=sget().codes[n];
+  if(!c){mrender();return;}
+  rpc('leggi_misure',{p_code:c}).then(function(r){
+    if(!r||!r.righe)return;
+    var o=mget();o[n]=r.righe;mset(o);
+    if(view==='misure'&&store.profile===n)mrender();
+  }).catch(function(){});
+}
+function setView(v){
+  view=v;
+  var m=v==='misure';
+  document.querySelector('main').hidden=m;
+  $('misureview').hidden=!m;
+  $('modes').hidden=m;$('tabs').hidden=m;
+  renderViews();
+  if(m){mrender();mload();}
+}
+function renderViews(){
+  var el=$('views');el.replaceChildren();
+  [['scheda','Scheda','Sedute e carichi'],['misure','Misure','Peso e metro']].forEach(function(o){
+    el.append(h('button',{type:'button',class:'seg'+(view===o[0]?' on':''),'aria-pressed':view===o[0]?'true':'false',
+      onclick:function(){setView(o[0]);}},h('b',{},o[1]),h('span',{},o[2])));
+  });
+}
+function mchartSvg(rows,key,label,unit,d){
+  var pts=rows.filter(function(r){return r[key]!=null;});
+  if(pts.length<2)return h('p',{class:'sub'},'Servono almeno due misure.');
+  var NS='http://www.w3.org/2000/svg',W=320,H=170,L=38,R=12,T=14,B=26;
+  var vals=pts.map(function(r){return Number(r[key]);}),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+  var pad=(mx-mn)*0.25||1;mn-=pad;mx+=pad;
+  var t0=new Date(pts[0].data+'T12:00:00').getTime(),t1=new Date(pts[pts.length-1].data+'T12:00:00').getTime();
+  function X(r){return L+(t1===t0?0:(new Date(r.data+'T12:00:00').getTime()-t0)/(t1-t0))*(W-L-R);}
+  function Y(v){return T+(1-(v-mn)/(mx-mn))*(H-T-B);}
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','Andamento '+label.toLowerCase()+' dal '+fdate(pts[0].data)+' al '+fdate(pts[pts.length-1].data));
+  function E(tag,a,txt){var e=document.createElementNS(NS,tag);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k]);});if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+  for(var i=0;i<4;i++){var v=mn+(mx-mn)*i/3,y=Y(v);E('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'var(--line)','stroke-width':1});E('text',{x:L-6,y:y+4,'text-anchor':'end','font-size':10,fill:'var(--muted)'},fnum(v,d>1?1:0).replace(/,0$/,''));}
+  var path=pts.map(function(r,i){return (i?'L':'M')+X(r).toFixed(1)+' '+Y(Number(r[key])).toFixed(1);}).join(' ');
+  E('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
+  pts.forEach(function(r,i){
+    var x=X(r),y=Y(Number(r[key])),base=r.data===MBASE;
+    E('circle',{cx:x,cy:y,r:base?5:3.5,fill:base?'var(--bg)':'var(--accent)',stroke:'var(--accent)','stroke-width':2});
+    if(i===0||i===pts.length-1||pts.length<=6)E('text',{x:x,y:y-9,'text-anchor':i===0?'start':(i===pts.length-1?'end':'middle'),'font-size':10,'font-weight':700,fill:'var(--fg)'},fnum(r[key],d));
+    if(i===0||i===pts.length-1||(i%2===0&&pts.length-1-i>1))E('text',{x:x,y:H-8,'text-anchor':i===0?'start':(i===pts.length-1?'end':'middle'),'font-size':10,fill:'var(--muted)'},fdate(r.data));
+  });
+  return svg;
+}
+function mrender(){
+  var n=store.profile,S=sget(),rows=(mget()[n]||[]).slice().sort(function(a,b){return a.data<b.data?-1:1;});
+  var v=$('misureview');v.replaceChildren();
+  if(!S.codes[n]&&!rows.length){
+    v.append(h('div',{class:'card'},h('h2',{},'Misure di '+n),h('p',{class:'sub'},'Per vedere le misure inserisci il codice di '+n+' nella sezione Backup della Scheda.')));return;
+  }
+  if(!rows.length){v.append(h('div',{class:'card'},h('h2',{},'Misure di '+n),h('p',{class:'sub'},'Nessuna misura ancora (o rete assente).')));return;}
+  var base=rows.filter(function(r){return r.data===MBASE;})[0]||rows[0],last=rows[rows.length-1];
+  var card=h('div',{class:'card'},h('h2',{},n+': '+fdate(last.data)+' contro '+fdate(base.data)));
+  var dl=h('div',{class:'dl'});
+  MCOLS.forEach(function(c){
+    var k=c[0],a=base[k],b=last[k];if(a==null||b==null)return;
+    var df=Number(b)-Number(a),cls='n';
+    if(Math.abs(df)>=Math.pow(10,-c[3])/2){if(c[4]==='-')cls=df<0?'g':'b';else if(c[4]==='+')cls=df>0?'g':'b';}
+    dl.append(h('b',{},c[1]),h('span',{class:'v'},fnum(b,c[3])+' '+c[2]),h('span',{class:'d '+cls},(df>0?'+':(df<0?'−':''))+fnum(Math.abs(df),c[3])));
+  });
+  card.append(dl);
+  card.append(h('p',{class:'sub',style:'margin-top:8px'},'Verde = va nella direzione giusta. Peso, grasso e muscoli della bilancia hanno un errore di 1-2 punti: conta la tendenza su 3-4 settimane, non il singolo dato.'));
+  v.append(card);
+  var cc=h('div',{class:'card'},h('h2',{},'Andamento'));
+  var chips=h('div',{class:'chips'});
+  [['girovita','Girovita'],['peso','Peso'],['maniglie','Maniglie'],['grasso','Grasso %']].forEach(function(o){
+    chips.append(h('button',{type:'button',class:mchart===o[0]?'on':'','aria-pressed':mchart===o[0]?'true':'false',onclick:function(){mchart=o[0];mrender();}},o[1]));
+  });
+  cc.append(chips);
+  var col=MCOLS.filter(function(c){return c[0]===mchart;})[0];
+  cc.append(mchartSvg(rows,mchart,col[1],col[2],col[3]));
+  cc.append(h('p',{class:'sub'},'Il cerchio vuoto è il punto di partenza (05/10).'));
+  v.append(cc);
+  var tc=h('div',{class:'card'},h('h2',{},'Tabella'));
+  var chips2=h('div',{class:'chips'});
+  [['val','Valori'],['dif','Differenze dal 05/10']].forEach(function(o){
+    chips2.append(h('button',{type:'button',class:mshow===o[0]?'on':'','aria-pressed':mshow===o[0]?'true':'false',onclick:function(){mshow=o[0];mrender();}},o[1]));
+  });
+  tc.append(chips2);
+  var tw=h('div',{class:'tw'}),tb=h('table'),hr=h('tr',{},h('th',{},'Data'));
+  MCOLS.forEach(function(c){hr.append(h('th',{},c[1]+' ('+c[2]+')'));});
+  tb.append(hr);
+  rows.slice().reverse().forEach(function(r){
+    var tr=h('tr',{},h('td',{},fdate(r.data)+(r.nota?' *':'')));
+    MCOLS.forEach(function(c){
+      var k=c[0],val=r[k],txt;
+      if(val==null)txt='–';
+      else if(mshow==='dif'){var b0=base[k];if(b0==null||r.data===base.data)txt=r.data===base.data?'base':'–';else{var df=Number(val)-Number(b0);txt=(df>0?'+':(df<0?'−':''))+fnum(Math.abs(df),c[3]);}}
+      else txt=fnum(val,c[3]);
+      tr.append(h('td',{},txt));
+    });
+    tb.append(tr);
+  });
+  tw.append(tb);tc.append(tw);
+  var notes=rows.filter(function(r){return r.nota;});
+  if(notes.length){var nl=h('div',{class:'sub',style:'margin-top:8px'});notes.forEach(function(r){nl.append(h('div',{},'* '+fdate(r.data)+': '+r.nota));});tc.append(nl);}
+  v.append(tc);
+}
+
 /* ---- Cloud (Supabase) ---- */
 var SKEY='scheda-up-level-sync',SURL='https://casqetuyynptkteaxhfq.supabase.co',SANON='sb_publishable_WSydlkfOX4hj-Y5kcDo-yQ_2T8lGiN_';
 var statusEl=null,flushing=false;
@@ -858,7 +991,7 @@ function render(){
   var pr=$('profiles');pr.replaceChildren();
   NAMES.forEach(function(n){
     pr.append(h('button',{type:'button',class:'seg'+(n===prof?' on':''),'aria-pressed':n===prof?'true':'false',
-      onclick:function(){store.profile=n;store.seduta=nextSala(n);save();$('copybox').hidden=true;render();}},h('b',{},n),h('span',{},'La mia scheda')));
+      onclick:function(){store.profile=n;store.seduta=nextSala(n);save();$('copybox').hidden=true;render();if(view==='misure'){mrender();mload();}}},h('b',{},n),h('span',{},'La mia scheda')));
   });
   var md=$('modes');md.replaceChildren();
   [['sala','Completa','A / B / Mix'],['corsi','Corsi','+ macchine']].forEach(function(o){
@@ -1040,6 +1173,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){syn
 window.addEventListener('focus',syncDate);
 render();
 setStatus();
+renderViews();
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
 (function(){
   var S=sget(),n=store.profile,P=store.p[n];
