@@ -152,7 +152,7 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 
 <header>
   <div class="head">
-    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V25.1</small></h1>
+    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V26</small></h1>
     <div class="segs" id="views" role="group" aria-label="Pagina"></div>
     <div class="segs" id="profiles" role="group" aria-label="Chi si allena"></div>
     <div class="segs" id="modes" role="group" aria-label="Tipo di allenamento"></div>
@@ -187,7 +187,7 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 
   <details class="hist" id="bk"><summary>Backup</summary><div id="bklist"></div></details>
 
-  <p class="foot">I dati restano su questo telefono e, se inserisci il codice in Backup, si salvano anche sul cloud a ogni seduta. Gli esercizi con l’etichetta tagliabile si possono saltare se hai poco tempo. Scegli Completa (seduta A, B o Mix) o Corsi in alto; nella A e nella B l’interruttore Seduta essenziale porta le serie a 2. I carichi si ricordano per macchina in tutte. La seduta A o B, anche essenziale, fa avanzare la sequenza A / B; la Mix e i Corsi no. Se salvi con serie mancanti compare un avviso: Salva comunque oppure Annulla per completare. Dopo aver salvato la seduta apri lo Storico, tocca Copia riepilogo sotto la seduta e incollalo nella chat con Claude, così aggiorno i carichi.</p>
+  <p class="foot">I dati restano su questo telefono e, se inserisci il codice in Backup, si salvano anche sul cloud a ogni seduta. Gli esercizi con l’etichetta tagliabile si possono saltare se hai poco tempo. Scegli Completa (seduta A, B o Mix) o Corsi in alto; nella A e nella B l’interruttore Seduta essenziale porta le serie a 2 (addominali e glutei restano a serie piene); il testo di ogni esercizio segue solo l’interruttore, non i tasti + e −. I carichi si ricordano per macchina in tutte. La seduta A o B, anche essenziale, fa avanzare la sequenza A / B; la Mix e i Corsi no. Se salvi con serie mancanti compare un avviso: Salva comunque oppure Annulla per completare. Dopo aver salvato la seduta apri lo Storico, tocca Copia riepilogo sotto la seduta e incollalo nella chat con Claude, così aggiorno i carichi.</p>
 </main>
 <section id="misureview" class="mv" hidden></section>
 </div>
@@ -485,13 +485,18 @@ function tapLast(){
 function tapSeg(k){var L=tapLast();return L&&L.seg[k]||null;}
 function setTapFields(ex,s,o){ex.f.forEach(function(f){s.loads[ex.id+'|'+f.k]=(o&&o[f.k])||'';});}
 function tapLoad(ex,s,LL,arr,j){var o=(arr[j]&&LL[j])||tapSeg(j)||(j>0&&LL[j-1])||null;if(o)setTapFields(ex,s,o);}
+var GLU_ES={b2:1,b2t:1,b4:1,b4as:1};
+var FULL_ES={a11:1,b11:1,b2:1,b2t:1,b4:1,b4as:1};
+function baseSets(ex,s){
+  var n=ex.s[pIdx()];
+  var full=!!FULL_ES[ex.id];
+  if(store.mode==='sala'&&store.seduta!=='M'){if(s.es&&GLU_ES[ex.id])return Math.max(3,n);return (s.es&&!full)?Math.min(2,n):n;}
+  return (full&&store.mode==='sala')?n:Math.min(2,n);
+}
 function nSets(ex,s){
   if(s.sets[ex.id]!=null)return s.sets[ex.id];
   if(isTap(ex)){var TL=tapLast();return Math.max(1,Math.min(8,TL?TL.seg.length:1));}
-  var n=ex.s[pIdx()];
-  var abs=(ex.id==='a11'||ex.id==='b11');
-  if(store.mode==='sala'&&store.seduta!=='M')return (s.es&&!abs)?Math.min(2,n):n;
-  return (abs&&store.mode==='sala')?n:Math.min(2,n);
+  return baseSets(ex,s);
 }
 function doneArr(ex,s){
   var n=nSets(ex,s),a=(s.done[ex.id]||[]).slice(0,n);
@@ -553,7 +558,7 @@ function card(ex,i){
   var tip=ex.tip?ex.tip[idx]:'';
   var title=h('div',{class:'ttl'},
     h('h2',{class:'name'},ex.n,ex.tag?h('span',{class:'tag'},ex.tag):null),
-    h('div',{class:'target'},tgtText(ex,n)),
+    h('div',{class:'target'},tgtText(ex,baseSets(ex,s))),
     tip?h('div',{class:'tip'},tip):null,
     lastLoad(ex)?h('div',{class:'tip'},'Ultima volta: '+lastLoad(ex)):null
   );
@@ -1051,7 +1056,7 @@ function render(){
       store.cardioOn?'Cardio finale: acceso. Tocca per toglierlo':'Cardio finale: spento. Tocca per aggiungerlo'));
   }
   if(m!=='sala')pre.append(h('p',{class:'foot'},'Versione corta: 2 serie per macchina (con + e − le cambi). Ripetizioni come da scheda.'));
-  if(m==='sala'&&store.seduta!=='M')pre.append(h('button',{type:'button',class:'tgl',role:'switch','aria-checked':s.es?'true':'false',onclick:function(){s.es=!s.es;save();render();}},h('span',{},'Seduta essenziale',h('small',{},s.es?'Acceso: 2 serie per macchina, addominali normali':'Spento: serie complete')),h('span',{class:'trk'})));
+  if(m==='sala'&&store.seduta!=='M')pre.append(h('button',{type:'button',class:'tgl',role:'switch','aria-checked':s.es?'true':'false',onclick:function(){s.es=!s.es;save();render();}},h('span',{},'Seduta essenziale',h('small',{},s.es?'Acceso: 2 serie per macchina; addominali e glutei (glute, abductor) restano a serie piene':'Spento: serie complete')),h('span',{class:'trk'})));
   if(m==='sala'&&store.seduta==='M')pre.append(h('p',{class:'foot'},'Seduta Mix, circa 1 ora e 20-30 in sala: 2 serie per macchina, addominali con le serie normali (con + e − le cambi). Prima gli esercizi fissi, poi quelli tagliabili in ordine di priorità: se hai poco tempo, tagli da fondo. Non fa avanzare la sequenza A / B.'));
 
   var ol=$('list');ol.replaceChildren();
