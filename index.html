@@ -152,7 +152,7 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 
 <header>
   <div class="head">
-    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V26</small></h1>
+    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V27</small></h1>
     <div class="segs" id="views" role="group" aria-label="Pagina"></div>
     <div class="segs" id="profiles" role="group" aria-label="Chi si allena"></div>
     <div class="segs" id="modes" role="group" aria-label="Tipo di allenamento"></div>
@@ -733,7 +733,7 @@ function toast(msg){
 
 /* ---- Misure ---- */
 var MKEY='scheda-up-level-misure',view='scheda',mchart='girovita',mshow='val';
-var MCOLS=[['peso','Peso','kg',2,'-'],['grasso','Grasso','%',1,'-'],['muscoli','Muscoli','kg',2,'+'],['girovita','Girovita','cm',1,'-'],['maniglie','Maniglie','cm',1,'-'],['fianchi','Fianchi','cm',1,'0'],['torace','Torace','cm',1,'0'],['braccio','Braccio','cm',1,'0'],['coscia','Coscia','cm',1,'0']];
+var MCOLS=[['peso','Peso','kg',2,'-'],['grasso','Grasso','%',1,'-'],['muscoli','Muscoli','kg',2,'+'],['girovita','Girovita','cm',1,'-'],['maniglie','Maniglie','cm',1,'-'],['fianchi','Fianchi','cm',1,'0'],['torace','Torace','cm',1,'0'],['sottoseno','Sottoseno','cm',1,'0'],['braccio','Braccio','cm',1,'0'],['coscia','Coscia','cm',1,'0']];
 var MBASE='2026-10-05';
 function mget(){try{return JSON.parse(localStorage.getItem(MKEY)||'{}');}catch(e){return {};}}
 function mset(o){try{localStorage.setItem(MKEY,JSON.stringify(o));}catch(e){}}
@@ -803,7 +803,7 @@ function mrender(){
     var a=base[k]!=null?base[k]:ser[0][k],b=ser[ser.length-1][k],p0=ser.length>1?ser[ser.length-2][k]:null;
     var df=Number(b)-Number(a),cls='n';
     if(Math.abs(df)>=Math.pow(10,-c[3])/2){if(c[4]==='-')cls=df<0?'g':'b';else if(c[4]==='+')cls=df>0?'g':'b';}
-    dl.append(h('b',{},c[1]),h('span',{class:'v'},fnum(a,c[3])),h('span',{class:'v'},p0==null?'–':fnum(p0,c[3])),h('span',{},fnum(b,c[3])),h('span',{class:'d '+cls},(df>0?'+':(df<0?'−':''))+fnum(Math.abs(df),c[3])));
+    dl.append(h('b',{},c[1]),h('span',{class:'v'},fnum(a,c[3])),h('span',{class:'v'},p0==null?'–':fnum(p0,c[3])),h('span',{},fnum(b,c[3])),h('span',{class:'d '+cls},ser.length<2?'–':(df>0?'+':(df<0?'−':''))+fnum(Math.abs(df),c[3])));
   });
   card.append(dl);
   card.append(h('p',{class:'sub',style:'margin-top:8px'},'Peso e misure in kg e cm (grasso in %). Verde = va nella direzione giusta. I dati della bilancia hanno un errore di 1-2 punti: conta la tendenza su 3-4 settimane, non il singolo dato.'));
@@ -825,11 +825,12 @@ function mrender(){
   });
   tc.append(chips2);
   var tw=h('div',{class:'tw'}),tb=h('table'),hr=h('tr',{},h('th',{},'Data'));
-  MCOLS.forEach(function(c){hr.append(h('th',{},c[1]+' ('+c[2]+')'));});
+  var cols=MCOLS.filter(function(c){return rows.some(function(r){return r[c[0]]!=null;});});
+  cols.forEach(function(c){hr.append(h('th',{},c[1]+' ('+c[2]+')'));});
   tb.append(hr);
   rows.slice().reverse().forEach(function(r){
     var tr=h('tr',{},h('td',{},fdate(r.data)+(r.nota?' *':'')));
-    MCOLS.forEach(function(c){
+    cols.forEach(function(c){
       var k=c[0],val=r[k],txt;
       if(val==null)txt='–';
       else if(mshow==='dif'){var b0=base[k];if(b0==null||r.data===base.data)txt=r.data===base.data?'base':'–';else{var df=Number(val)-Number(b0);txt=(df>0?'+':(df<0?'−':''))+fnum(Math.abs(df),c[3]);}}
