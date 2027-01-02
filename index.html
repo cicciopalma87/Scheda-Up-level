@@ -152,7 +152,7 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 
 <header>
   <div class="head">
-    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V27</small></h1>
+    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V28</small></h1>
     <div class="segs" id="views" role="group" aria-label="Pagina"></div>
     <div class="segs" id="profiles" role="group" aria-label="Chi si allena"></div>
     <div class="segs" id="modes" role="group" aria-label="Tipo di allenamento"></div>
@@ -252,6 +252,7 @@ B:[
  {id:'b8d',g:'dip',sw:'b8s',n:'Dip assistita',t:'3 x 8 (Francesca 2 serie)',u:'kg aiuto',p:'50',pf:'50',s:[3,2],tip:['Il numero è l’aiuto: parti da 50 kg e scendi di 5 kg quando fai 3 x 8 comodi.','Il numero è l’aiuto: parti da 50 kg e scendi di 5 kg quando fai 3 x 8 comodi.']},
  {id:'b8s',g:'dip',sw:'b8d',n:'Seated dip',t:'3 x 10',u:'kg',p:'36',pf:'23',s:[3,3]},
  {id:'b9b',n:'Alzate laterali con manubri',tag:'tagliabile',sk:'Se salti le alzate laterali, le spalle sono già lavorate nella seduta A con shoulder press e rear delt.',t:'2 x 12 in piedi, un manubrio per mano. Scrivi il peso di un solo manubrio.',u:'kg',fx:'2 x',p:'2.5',pf:'2.5',s:[2,2],tip:['Riferimento: 2 x 2,5 kg. Gomiti leggermente flessi, sali fino all’altezza delle spalle, scendi lento.','Riferimento: 2 x 2,5 kg. Gomiti leggermente flessi, sali fino all’altezza delle spalle, scendi lento.']},
+ {id:'b15',n:'Bulgarian split squat',tag:'tagliabile',sk:'Se salti il Bulgarian squat, i glutei sono già lavorati da hip thrust e abductor.',t:'2 x 8-10 per gamba: collo del piede dietro sulla panca, piede davanti ben avanti, busto un po’ inclinato in avanti. Scendi piano e spingi col tallone davanti. Scrivi il peso di un solo manubrio.',u:'kg',fx:'2 x',p:'0',pf:'0',s:[2,2],tip:['Prima volta: a corpo libero, vicino a un appoggio (puoi scrivere 0). Quando sei stabile, due manubri leggeri.','Prima volta: a corpo libero, vicino a un appoggio (puoi scrivere 0). Quando sei stabile, due manubri leggeri.']},
  {id:'b10',n:'Back extension',t:'2 x 10 lente',u:'cl',s:[2,2],tip:['Sali solo fino ad allineare busto e gambe, senza inarcarti.','Sali solo fino ad allineare busto e gambe, senza inarcarti.']},
  ABN,
  ABC,
@@ -263,7 +264,7 @@ var GDEFP={Francesca:{chin:'b8l',dip:'b8s'}};
 function curAlt(g){var a=(store.altP[store.profile]||{})[g];return a||((GDEFP[store.profile]||{})[g])||GDEF[g];}
 function setAlt(g,v){if(!store.altP[store.profile])store.altP[store.profile]={};store.altP[store.profile][g]=v;}
 var SUB={A:'Gambe e spinte',B:'Femorali e tirate',M:'Corpo intero'};
-var ORD={A:['a0','a4','a1','a6','a2','a5','a3','a7','a7r','a8','a9p','a10','a11','b11','a13','a12'],B:['b0','b8','b8l','b8d','b8s','b2','b2t','b7','b14','b1','b1v','b5','m2','b13','b7w','b4','b4as','b4a','b6','b9b','b10','a11','b11','b12']};
+var ORD={A:['a0','a4','a1','a6','a2','a5','a3','a7','a7r','a8','a9p','a10','a11','b11','a13','a12'],B:['b0','b8','b8l','b8d','b8s','b2','b2t','b7','b14','b1','b1v','b5','b15','m2','b13','b7w','b4','b4as','b4a','b6','b9b','b10','a11','b11','b12']};
 ['A','B'].forEach(function(k){var m={};EX[k].forEach(function(e){m[e.id]=e;});EX[k]=ORD[k].map(function(id){return m[id];});});
 var CAT={};
 ['A','B'].forEach(function(k){EX[k].forEach(function(e){CAT[e.id]=e;});});
@@ -368,7 +369,7 @@ function cycVariant(ex){
   var spin=store.cardio.bike==='spinning';
   return mix(ex,{n:spin?'Cyclette spinning':'Cyclette seduta',o:spin?[]:['Cyclette'],sel:BIKESEL,t:spin?SPIN_T:BIKE_T});
 }
-var MIXL=[['b0'],['a4'],['m1'],['m2'],['a1'],['a5'],['legcurl'],['b7'],['b2'],['b5'],['b4'],['b4a'],['a11'],['b11',1],['stair',1],['b14',1],['a3',1],['a8',1],['a7r',1],['b8',1],['b8d',1],['b7w',1],['b6',1],['b9b',1],['a7',1],['b10'],['bike',1]];
+var MIXL=[['b0'],['a4'],['m1'],['m2'],['a1'],['a5'],['legcurl'],['b7'],['b2'],['b5'],['b4'],['b4a'],['a11'],['b11',1],['b15',1],['stair',1],['b14',1],['a3',1],['a8',1],['a7r',1],['b8',1],['b8d',1],['b7w',1],['b6',1],['b9b',1],['a7',1],['b10'],['bike',1]];
 var MIXF={Francesco:MIXL,Francesca:MIXL};
 function mixList(P){
   var c=cardioList({});
