@@ -152,7 +152,7 @@ select{min-height:44px;border:1.5px solid var(--line);background:var(--surface);
 
 <header>
   <div class="head">
-    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V31</small></h1>
+    <h1>Scheda <small>Up Level Mercogliano</small> <small id="ver" style="opacity:.7;font-size:12px;margin-left:6px">V32</small></h1>
     <div class="segs" id="views" role="group" aria-label="Pagina"></div>
     <div class="segs" id="profiles" role="group" aria-label="Chi si allena"></div>
     <div class="segs" id="modes" role="group" aria-label="Tipo di allenamento"></div>
@@ -244,7 +244,8 @@ B:[
  {id:'b4as',g:'abduct',sw:'b4',n:'Abductor sospeso (a dischi)',t:'3 x 12, macchina a dischi con le gambe sospese: parti leggero, è una macchina diversa dalla pila. Segna il peso totale dei dischi.',u:'kg totali',p:'25',pf:'35',s:[3,3],tip:['Prima volta: parti da 25 kg totali; se la prima serie è facile passa a 30 (Francesca ha usato 35). Annota come lo senti.','Riferimento 04/12: 35 kg totali, 2 serie (la prima prova era partita da 10 kg). Tieni 35 e fai 3 serie prima di alzare.']},
  {id:'m2',n:'Lat pulldown presa stretta supina',tag:'tagliabile',sk:'Se salti la presa stretta supina, i dorsali sono già lavorati dallo stead row.',t:'2 x 10, torre a cavi, presa stretta, palmi verso di te (dorsali bassi e bicipiti)',u:'kg',p:'36',pf:'18',s:[2,2],tip:['Ultima volta 36 kg (08/11). Il carico è diverso dalla presa larga. Gomiti vicini al busto, senza dondolare.','Il carico è diverso dalla presa larga: parti più leggera e trova il peso. Gomiti vicini al busto, senza dondolare.']},
  {id:'b5',n:'Pectoral',t:'3 x 10-12',u:'kg',p:'23',pf:'14',s:[3,3]},
- {id:'b6',n:'Pec fly',tag:'tagliabile',sk:'Se salti il pec fly, il petto è già coperto dal pectoral. Va bene così.',t:'2 x 12, leggero',u:'kg',p:'32',pf:'18',s:[2,2]},
+ {id:'b6',g:'fly',sw:'b6c',n:'Pec fly',tag:'tagliabile',sk:'Se salti il pec fly, il petto è già coperto dal pectoral. Va bene così.',t:'2 x 12, leggero',u:'kg',p:'32',pf:'18',s:[2,2]},
+ {id:'b6c',g:'fly',sw:'b6',n:'Croci ai cavi dal basso',tag:'tagliabile',sk:'Se salti le croci, il petto è già coperto dal pectoral. Va bene così.',t:'2 x 12, torre a cavi: due maniglie, pulegge in basso, un passo avanti, porta le mani in avanti e in alto fino a unirle davanti al petto (petto alto). Scrivi il carico di un solo lato.',u:'kg',fx:'2 x',p:'5',pf:'5',s:[2,2],tip:['Parti dalla piastra più leggera. Gomiti morbidi e fermi, non lasciare le mani troppo indietro.','Parti dalla piastra più leggera. Gomiti morbidi e fermi, non lasciare le mani troppo indietro.']},
  {id:'b7',n:'Stead row',o:['Seated row','Lat pulldown / seated row'],t:'2 x 10-12, presa stretta (dorsali)',u:'kg',p:'32',pf:'23',s:[2,2],tip:['Annota l’attacco usato.','Annota l’attacco usato.']},
  {id:'b7w',n:'Row a dischi, presa larga',tag:'tagliabile',sk:'Se salti il row a dischi, lo stead row copre già la tirata.',t:'2 x 10, presa larga (parte alta della schiena, deltoidi posteriori). Segna il carico aggiunto.',u:'kg',p:'25',pf:'10',s:[2,2],tip:['Riferimento: 25 kg (04/11, con 20 era leggero). Petto appoggiato, porta i gomiti indietro e stringi le scapole.','Parti leggera e trova il carico: riferimento 10 kg. Petto appoggiato, porta i gomiti indietro e stringi le scapole.']},
  {id:'b14',n:'Pullover a dischi',tag:'tagliabile',sk:'Se salti il pullover, i dorsali sono già lavorati dalla chin (o dal lat pulldown) e dallo stead row.',t:'2-3 x 10, lento. Segna il carico aggiunto (base 7 kg).',u:'kg',p:'40',pf:'0',s:[2,3],tip:['Riferimento: 40 kg aggiunti (15/11, 2 serie), più 7 kg di base. Se senti dolore a dorsali o spalle, scendi a 30. Gomiti sui cuscini, scendi lento.','Prima volta: solo la base di 7 kg, scrivi 0. Gomiti sui cuscini, scendi lento.']},
@@ -261,12 +262,12 @@ B:[
  {id:'b12',n:'Cyclette',f:BIKE_F,x:CD,t:BIKE_T,u:'min',s:[1,1]},
  {id:'b13',n:'Stair climber',tag:'tagliabile',f:STAIR_F,sk:'Se salti lo stair climber, la cyclette resta e puoi portarla a 10-15 min.',t:'Segna minuti, piano e velocità. Riferimento: piano 13 in circa 3 min. A metà seduta fa da intervallo. Fermati prima se senti la stanchezza.',u:'min',s:[1,1]}
 ]};
-var GDEF={legcurl:'b1',pull:'a6',glute:'b2t',abduct:'b4',chin:'b8',dip:'b8d',curl:'a8'};
+var GDEF={legcurl:'b1',pull:'a6',glute:'b2t',abduct:'b4',chin:'b8',dip:'b8d',curl:'a8',fly:'b6'};
 var GDEFP={Francesca:{chin:'b8l',dip:'b8s'}};
 function curAlt(g){var a=(store.altP[store.profile]||{})[g];return a||((GDEFP[store.profile]||{})[g])||GDEF[g];}
 function setAlt(g,v){if(!store.altP[store.profile])store.altP[store.profile]={};store.altP[store.profile][g]=v;}
 var SUB={A:'Gambe e spinte',B:'Femorali e tirate',M:'Corpo intero'};
-var ORD={A:['a0','a4','a1','a6','a2','a5','a3','a7','a7r','a8','a8c','a9p','a10','a11','b11','a13','a12'],B:['b0','b8','b8l','b8d','b8s','b2','b2t','b7','b14','b1','b1v','b5','b15','m2','b13','b7w','b4','b4as','b4a','b6','b9b','b10','a11','b11','b16','b12']};
+var ORD={A:['a0','a4','a1','a6','a2','a5','a3','a7','a7r','a8','a8c','a9p','a10','a11','b11','a13','a12'],B:['b0','b8','b8l','b8d','b8s','b2','b2t','b7','b14','b1','b1v','b5','b15','m2','b13','b7w','b4','b4as','b4a','b6','b6c','b9b','b10','a11','b11','b16','b12']};
 ['A','B'].forEach(function(k){var m={};EX[k].forEach(function(e){m[e.id]=e;});EX[k]=ORD[k].map(function(id){return m[id];});});
 var CAT={};
 ['A','B'].forEach(function(k){EX[k].forEach(function(e){CAT[e.id]=e;});});
@@ -341,8 +342,8 @@ function sess(){
 }
 function pIdx(){return NAMES.indexOf(store.profile);}
 
-var GMAP={b2:'glute',b4:'abduct',b8:'chin',b8d:'dip',a8:'curl'};
-var PERSIST={glute:1,abduct:1,chin:1,dip:1,curl:1};
+var GMAP={b2:'glute',b4:'abduct',b8:'chin',b8d:'dip',a8:'curl',b6:'fly'};
+var PERSIST={glute:1,abduct:1,chin:1,dip:1,curl:1,fly:1};
 function gid(id){var g=GMAP[id];return g?curAlt(g):id;}
 function item(id,tg){
   return mix(CAT[gid(id)],{tag:tg==='c'?'consigliato':(tg?'tagliabile':null),sk:tg==='c'?'Consigliato, ma se sei stanco puoi saltarlo.':(tg?'Se hai poco tempo o sei stanco puoi saltarlo.':null)});
